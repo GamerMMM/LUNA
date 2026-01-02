@@ -1,0 +1,43 @@
+# EGNN Model Configuration for LUNA
+
+model_type: egnn  # Specifies to use EGNN instead of transformer
+
+# Core architecture
+n_layers: 6  # Number of EGNN layers (transformer default: 8)
+hidden_dim: 128  # Hidden dimension (transformer uses 256)
+
+# Graph construction
+graph_construction:
+    method: knn  # Options: knn, delaunay, radius, hybrid
+    k_neighbors: 10  # Number of neighbors for KNN
+    radius: null  # Radius for radius graph (set if using radius method)
+    cache_graph: false  # Cache graph structure (useful for inference)
+
+# EGNN-specific settings
+residual: true  # Use residual connections
+attention: false  # Use attention mechanism (adds computation)
+normalize_coords: true  # Normalize coordinates after each layer
+tanh: false  # Apply tanh to coordinate weights (helps stability)
+
+# Diffusion settings (same as transformer)
+diffusion_noise_schedule: cosine
+diffusion_steps: 1000
+
+# nu parameter (same as transformer)
+nu:
+    p: 2
+
+# MLP dimensions (adjusted for EGNN)
+hidden_mlp_dims:
+    X: 256  # Gene expression MLP hidden dim
+    y: 64   # Diffusion time MLP hidden dim (reduced)
+    pos:  64  # Position MLP hidden dim
+
+hidden_dims:
+    dx: 128  # Node feature hidden dim (matches hidden_dim)
+    dy: 1    # Diffusion time hidden dim
+    num_heads: 8  # Not used by EGNN, but kept for compatibility
+    dim_ffX: 256  # Not used by EGNN
+    dim_ffy: 256  # Not used by EGNN
+    dd: 64   # Not used by EGNN
+    output_features_to_pos_dims: 4  # Output feature dim

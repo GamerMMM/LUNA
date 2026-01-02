@@ -1,0 +1,53 @@
+# EGNN Experiment Configuration for MERFISH Dataset
+
+defaults:
+  - override /model:  egnn
+
+# Experiment identification
+general:
+    name: MERFISH_EGNN_experiment
+    mode: train_and_test  # or test_only
+    seed: 42
+
+# Dataset configuration (inherit from base MERFISH)
+dataset:
+    dataset_name:  MERFISH_mouse_cortex
+    train_data_path: ./data/MERFISH_train.csv
+    test_data_path: ./data/MERFISH_test.csv
+    validation_data_path: null  # Optional
+    gene_columns_start: 3
+    gene_columns_end:  163
+    include_test_in_train: false
+
+# Training configuration
+train:
+    batch_size: 8  # Adjust based on GPU memory
+    learning_rate: 0.0001  # EGNN may need lower LR
+    weight_decay: 0.0001
+    max_epochs: 3000
+    gradient_clip_val: 1.0
+    accumulate_grad_batches: 1
+
+# Validation configuration
+validation: 
+    if_validate: false  # Set to true if validation_data_path provided
+    check_val_every_n_epochs: 100
+    check_val_monitor: val_loss
+    save_top_k_models: 3
+    save_model_every_n_epochs: 100
+    early_stopping:  false
+    early_stopping_patience: 200
+
+# Test configuration
+test:
+    save_dir: ./results/egnn/
+    checkpoints_parent_dir: null  # Auto-filled during training
+    checkpoints_name_list: all  # Or specify:  ['epoch=1000. ckpt', 'epoch=2000.ckpt']
+
+# Model overrides (optional - use if you want to customize beyond egnn. yaml)
+model:
+    n_layers: 6
+    hidden_dim: 128
+    graph_construction:
+        method: knn
+        k_neighbors: 10
